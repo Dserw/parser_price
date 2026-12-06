@@ -2,28 +2,47 @@ name: Parse Ozon & Yandex Market Prices
 
 on:
   workflow_dispatch:
+    inputs:
+      test_run:
+        description: "Пробный запуск, до 5 строк без записи в Google Таблицу"
+        type: boolean
+        default: true
+
   schedule:
     - cron: '0 6,15 * * *'
 
+permissions:
+  contents: read
+
+concurrency:
+  group: parse-marketplace-prices
+  cancel-in-progress: false
+
 jobs:
   parse:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: python -m pip install -r requirements.txt
 
-      - name: Run price parser
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run parser
         env:
           GAS_WEBAPP_URL: ${{ secrets.GAS_WEBAPP_URL }}
-          PROXY_URL: ${{ secrets.PROXY_URL }}
-        run: python parser.py
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PARSER_HEADLESS: '1'
+          PARSER_TEST_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.test_run && '1' || '0' }}
+          TZ: Europe/Moscow
+        run: python -u parser.py

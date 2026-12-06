@@ -1,6 +1,2 @@
-playwright==1.49.0
-playwright-stealth==1.0.6
-curl_cffi
-requests
-beautifulsoup4==4.12.3
-requests==2.32.3
+playwright==1.65.2
+requests==2.34.2
