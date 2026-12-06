@@ -1,0 +1,7 @@
+/chrome_profile/
+/progress_today.json
+/results_backup.json
+/.gas-url
+/.env
+/.venv/
+__pycache__/
